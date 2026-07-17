@@ -1,0 +1,131 @@
+import random
+
+class Train:
+    def __init__(self, train_number, name, source, destination, total_seats, fare_per_seat):
+        self.train_number = train_number
+        self.name = name
+        self.source = source
+        self.destination = destination
+        self.total_seats = total_seats
+        self.available_seats = total_seats
+        self.fare_per_seat = fare_per_seat
+
+    def display_details(self):
+        print(f"\n[Train {self.train_number}] {self.name}")
+        print(f"Route: {self.source} -> {self.destination}")
+        print(f"Available Seats: {self.available_seats} / {self.total_seats}")
+        print(f"Ticket Fare: ${self.fare_per_seat}")
+
+
+class BookingSystem:
+    def __init__(self):
+        # Sample database populated with pre-configured trains
+        self.trains = {
+            "101": Train("101", "Express Arrow", "New York", "Boston", 50, 45.00),
+            "102": Train("102", "Pacific Liner", "Los Angeles", "San Francisco", 40, 60.00),
+            "103": Train("103", "Bullet Train", "Chicago", "Detroit", 5, 35.00)
+        }
+        self.bookings = {}
+
+    def show_trains(self):
+        print("\n--- Available Trains ---")
+        for train in self.trains.values():
+            train.display_details()
+
+    def book_ticket(self):
+        self.show_trains()
+        train_id = input("\nEnter the Train Number you want to book: ").strip()
+
+        if train_id not in self.trains:
+            print("❌ Invalid Train Number. Please try again.")
+            return
+
+        train = self.trains[train_id]
+
+        if train.available_seats == 0:
+            print("❌ Booking failed. This train is fully booked!")
+            return
+
+        try:
+            seats_to_book = int(input(f"Enter number of tickets to book (Max {train.available_seats}): "))
+        except ValueError:
+            print("❌ Invalid input. Please enter a number.")
+            return
+
+        if seats_to_book <= 0 or seats_to_book > train.available_seats:
+            print("❌ Invalid seat count or insufficient availability.")
+            return
+
+        # Gathering passenger details
+        passengers = []
+        for i in range(seats_to_book):
+            print(f"\n--- Passenger {i + 1} Details ---")
+            name = input("Enter Name: ").strip()
+            age = input("Enter Age: ").strip()
+            passengers.append({"name": name, "age": age})
+
+        # Process the booking transaction
+        train.available_seats -= seats_to_book
+        pnr = "".join([str(random.randint(0, 9)) for _ in range(10)]) # Generates a 10-digit random PNR
+        total_fare = seats_to_book * train.fare_per_seat
+
+        # Save booking records
+        self.bookings[pnr] = {
+            "train_num": train.train_number,
+            "train_name": train.name,
+            "route": f"{train.source} to {train.destination}",
+            "passengers": passengers,
+            "total_fare": total_fare
+        }
+
+        # Print ticket output confirmation
+        print("\n✅ --- TICKET CONFIRMED SUCCESSFULY ---")
+        print(f"PNR Number: {pnr}")
+        print(f"Train: {train.name} ({train.train_number})")
+        print(f"Route: {train.source} -> {train.destination}")
+        print(f"Total Passengers: {seats_to_book}")
+        print(f"Total Amount Paid: ${total_fare:.2f}")
+        print("---------------------------------------")
+
+    def check_pnr(self):
+        pnr = input("\nEnter your 10-digit PNR number to search: ").strip()
+        if pnr in self.bookings:
+            ticket = self.bookings[pnr]
+            print("\n🎫 --- BOOKING DETAILS ---")
+            print(f"PNR Status: CONFIRMED")
+            print(f"Train: {ticket['train_name']} ({ticket['train_num']})")
+            print(f"Route: {ticket['route']}")
+            print(f"Total Paid: ${ticket['total_fare']:.2f}")
+            print("Passenger List:")
+            for idx, p in enumerate(ticket['passengers'], 1):
+                print(f"  {idx}. {p['name']} (Age: {p['age']})")
+            print("--------------------------")
+        else:
+            print("❌ PNR profile not found. Please verify your number.")
+
+
+def main():
+    system = BookingSystem()
+    while True:
+        print("\n===== RAILWAY RESERVATION MENU =====")
+        print("1. View Available Trains")
+        print("2. Book Train Ticket")
+        print("3. Check PNR Status")
+        print("4. Exit Terminal")
+        
+        choice = input("Select an option (1-4): ").strip()
+        
+        if choice == "1":
+            system.show_trains()
+        elif choice == "2":
+            system.book_ticket()
+        elif choice == "3":
+            system.check_pnr()
+        elif choice == "4":
+            print("\nThank you for choosing Python Railways. Have a safe journey!")
+            break
+        else:
+            print("❌ Invalid input selection. Please choose an integer between 1 and 4.")
+
+if __name__ == "__main__":
+    main()
